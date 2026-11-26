@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/figtree";
+
+@theme {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, sans-serif;
+
+  --color-brand: #0b6e4f;
+  --color-brand-dark: #08513a;
+  --color-brand-50: #f4faf7;
+  --color-brand-100: #e3f1eb;
+  --color-brand-200: #9cc5b5;
+  --color-accent: #ffc93c;
+  --color-accent-100: #fff1c9;
+  --color-star: #b7791f;
+  --color-ink: #10201a;
+  --color-ink-2: #1b3229;
+  --color-muted: #4a5b54;
+  --color-subtle: #5c6e66;
+  --color-line: #e1e9e5;
+  --color-line-2: #cfdcd6;
+  --color-mist: #eef3f1;
+
+  --color-quoted: #2563eb;
+  --color-progress: #d97706;
+  --color-done: #16a34a;
+  --color-danger: #dc2626;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.highlight {
+  background: linear-gradient(transparent 62%, var(--color-accent) 62%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+  color: var(--color-ink);
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+}
+
+.price-pin {
+  background: #fff;
+  color: var(--color-ink);
+  font-weight: 800;
+  font-size: 13px;
+  border-radius: 999px;
+  padding: 5px 10px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(16, 32, 26, 0.22);
+  border: 2px solid #fff;
+  transform: translate(-50%, -50%);
+  display: inline-block;
+}
+.price-pin.active {
+  background: var(--color-brand);
+  color: #fff;
+}
+.price-pin.featured {
+  background: var(--color-accent);
+}
