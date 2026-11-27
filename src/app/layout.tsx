@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   description:
     "Book verified cleaners, plumbers, electricians and handymen in Leeds, Manchester and Birmingham. Real prices, held payments, honest reviews.",
   applicationName: "Handly",
-  manifest: "/manifest.webmanifest",
 };
 
 export const dynamic = "force-dynamic";

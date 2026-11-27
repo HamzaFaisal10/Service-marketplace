@@ -116,8 +116,8 @@ export async function seed(db: DB, opts: { log?: boolean } = {}) {
     const plan = p.plan ?? "basic";
     const submitted =
       p.status === "pending" ? NOW - pendingHours[pendingIdx++ % pendingHours.length]! * H : NOW - int(90, 600) * D;
-    const lat = jitter(d.lat);
-    const lng = jitter(d.lng);
+    const lat = d.lat + (r() - 0.5) * 0.045;
+    const lng = d.lng + (r() - 0.5) * 0.07;
     await db.insert(s.providers).values({
       userId: u!.id,
       slug: slugify(p.business),
@@ -357,7 +357,7 @@ export async function seed(db: DB, opts: { log?: boolean } = {}) {
       categoryId: cat[slug]!.id,
       serviceId: type === "instant" ? svc.id : null,
       type,
-      title: type === "instant" ? svc.title : `${svc.title === "Carpet and upholstery" ? "Carpet clean" : svc.title} in ${cust.area}`,
+      title: svc.title === "Carpet and upholstery" ? "Carpet clean" : svc.title,
       description: type === "quote" ? "Details in the form above. Flexible on timing." : "",
       details: detailsFor(slug),
       lineItems: priced.lineItems,
