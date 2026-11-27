@@ -106,3 +106,36 @@ export function slugify(s: string) {
 export function unitLabel(unit: string) {
   return unit === "hour" ? "/hr" : unit === "callout" ? " call-out" : unit === "fixed" ? "" : "";
 }
+
+const PLURAL: Record<string, [string, string]> = {
+  cleaning: ["cleaner", "cleaners"],
+  plumbing: ["plumber", "plumbers"],
+  electrical: ["electrician", "electricians"],
+  handyman: ["handyman", "handymen"],
+  painting: ["painter", "painters"],
+  gardening: ["gardener", "gardeners"],
+  moving: ["mover", "movers"],
+  "appliance-repair": ["repair pro", "repair pros"],
+};
+
+export function proNoun(slug: string | undefined, n: number) {
+  const p = slug ? PLURAL[slug] : undefined;
+  return n === 1 ? (p?.[0] ?? "pro") : (p?.[1] ?? "pros");
+}
+
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+
+/** "Mon–Fri 8:00–18:00 · Sat 9:00–13:00" */
+export function hoursSummary(rows: { weekday: number; startMin: number; endMin: number }[]) {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const sorted = order.map((d) => rows.find((r) => r.weekday === d)).filter(Boolean) as typeof rows;
+  const groups: { from: number; to: number; span: string }[] = [];
+  for (const r of sorted) {
+    const span = `${hm(r.startMin)}–${hm(r.endMin)}`;
+    const last = groups[groups.length - 1];
+    if (last && last.span === span && order.indexOf(r.weekday) === order.indexOf(last.to) + 1) last.to = r.weekday;
+    else groups.push({ from: r.weekday, to: r.weekday, span });
+  }
+  return groups.map((g) => `${DAY_NAMES[g.from]}${g.from !== g.to ? `–${DAY_NAMES[g.to]}` : ""} ${g.span}`).join(" · ");
+}
