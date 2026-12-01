@@ -14,7 +14,8 @@ export function ActionForm({ action, children, ...rest }: Omit<React.FormHTMLAtt
         rest.onSubmit?.(e);
         if (e.defaultPrevented) return;
         e.preventDefault();
-        const fd = new FormData(e.currentTarget);
+        const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+        const fd = new FormData(e.currentTarget, submitter);
         startTransition(() => action(fd));
       }}
     >
