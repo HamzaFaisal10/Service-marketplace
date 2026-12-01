@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Hammer, Home } from "lucide-react";
@@ -16,7 +17,7 @@ function Alert({ state }: { state: FormState }) {
 export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState(loginAction, undefined);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <ActionForm action={action} className="flex flex-col gap-4">
       <input type="hidden" name="next" value={next ?? ""} />
       <Alert state={state} />
       <Field label="Email">
@@ -38,7 +39,7 @@ export function LoginForm({ next }: { next?: string }) {
       <button disabled={pending} className={btn({ size: "lg" })}>
         {pending ? "Logging in…" : "Log in"}
       </button>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -63,7 +64,7 @@ export function SignupForm({ defaultRole, next }: { defaultRole: "customer" | "p
     </button>
   );
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <ActionForm action={action} className="flex flex-col gap-5">
       <input type="hidden" name="role" value={role} />
       <input type="hidden" name="next" value={next ?? ""} />
       <fieldset className="flex flex-col gap-2.5">
@@ -110,14 +111,14 @@ export function SignupForm({ defaultRole, next }: { defaultRole: "customer" | "p
       <button disabled={pending} className={btn({ size: "lg" })}>
         {pending ? "Creating your account…" : role === "provider" ? "Create pro account and start onboarding" : "Create account"}
       </button>
-    </form>
+    </ActionForm>
   );
 }
 
 export function ForgotForm() {
   const [state, action, pending] = useActionState(forgotPasswordAction, undefined);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <ActionForm action={action} className="flex flex-col gap-4">
       <Alert state={state} />
       <Field label="Email">
         <input name="email" type="email" required className={inputCls} />
@@ -125,14 +126,14 @@ export function ForgotForm() {
       <button disabled={pending} className={btn({ size: "lg" })}>
         {pending ? "Sending…" : "Send reset link"}
       </button>
-    </form>
+    </ActionForm>
   );
 }
 
 export function ResetForm({ token }: { token: string }) {
   const [state, action, pending] = useActionState(resetPasswordAction, undefined);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <ActionForm action={action} className="flex flex-col gap-4">
       <input type="hidden" name="token" value={token} />
       <Alert state={state} />
       {state?.ok ? (
@@ -149,6 +150,6 @@ export function ResetForm({ token }: { token: string }) {
           </button>
         </>
       )}
-    </form>
+    </ActionForm>
   );
 }
