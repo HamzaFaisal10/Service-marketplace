@@ -408,15 +408,18 @@ export async function seed(db: DB, opts: { log?: boolean } = {}) {
   const greenMile = proBy("Green Mile Gardens");
 
   // A. Boiler repair, in progress with Patel
-  const aCreated = NOW - 2 * D - 3 * H;
+  // Anchor live jobs to clock times so the data reads well whenever the daily reseed runs.
+  const TODAY = Math.floor(NOW / D) * D;
+  const aStart = TODAY - D + 9 * H;
+  const aCreated = TODAY - 3 * D + 9 * H + 12 * 60_000;
   const jobA = await insertJob({
     customerId: sarah.id, providerId: patel.id, categoryId: cat.plumbing!.id, type: "quote", title: "Boiler not heating, fault EA229",
     description: "Boiler shows fault EA229 and the radiators stay cold. Hot water works. Combi boiler in the kitchen cupboard.",
     details: { issue: "Boiler not heating", boilerMake: "Worcester Bosch", age: "5 to 10 years", urgency: "Within 48 hours" },
     lineItems: [{ label: "Boiler repair (accepted quote)", amount: 14500 }],
     address: sarah.address, postcode: sarah.postcode, area: sarah.area, city: sarah.city, lat: sarah.lat, lng: sarah.lng,
-    scheduledAt: at(NOW - 90 * 60_000), budgetMin: 10000, budgetMax: 25000, amount: 14500, serviceFee: SERVICE_FEE, commissionRate: COMMISSION.pro, payMode: "full",
-    status: "in_progress", createdAt: at(aCreated), acceptedAt: at(aCreated + 110 * 60_000), paidAt: at(aCreated + 111 * 60_000), startedAt: at(NOW - 85 * 60_000),
+    scheduledAt: at(aStart), budgetMin: 10000, budgetMax: 25000, amount: 14500, serviceFee: SERVICE_FEE, commissionRate: COMMISSION.pro, payMode: "full",
+    status: "in_progress", createdAt: at(aCreated), acceptedAt: at(aCreated + 110 * 60_000), paidAt: at(aCreated + 111 * 60_000), startedAt: at(aStart + 5 * 60_000), providerFinishedAt: at(aStart + 70 * 60_000),
   });
   const qa = [
     { p: patel, amount: 14500, mins: 14, msg: "EA229 on a Worcester is usually the flame sensor or a blocked condensate pipe. I carry both parts, so most likely one visit.", st: "accepted" as const },
@@ -432,8 +435,9 @@ export async function seed(db: DB, opts: { log?: boolean } = {}) {
     { from: patel.id, body: "Thanks for accepting, Sarah. Could you send a photo of the pressure gauge on the front of the boiler?", at: aCreated + 115 * 60_000 },
     { from: sarah.id, body: "Here you go. It reads just under 1 bar.", at: aCreated + 122 * 60_000, image: "art:gauge" },
     { from: patel.id, body: "Low pressure, that fits. I'll bring a filling loop and the sensor.", at: aCreated + 124 * 60_000 },
-    { from: null, body: "Raj started the job", at: NOW - 85 * 60_000, system: true },
-    { from: patel.id, body: "Condensate pipe was frozen and blocked. Cleared and lagged it, repressurised to 1.5 bar. Heating is back on.", at: NOW - 25 * 60_000 },
+    { from: null, body: "Raj started the job", at: aStart + 5 * 60_000, system: true },
+    { from: patel.id, body: "Condensate pipe was frozen and blocked. Cleared and lagged it, repressurised to 1.5 bar. Heating is back on.", at: aStart + 62 * 60_000 },
+    { from: null, body: "Raj marked the job as finished", at: aStart + 70 * 60_000, system: true },
   ]);
 
   // B. Hallway painting, 3 quotes waiting
@@ -546,7 +550,7 @@ export async function seed(db: DB, opts: { log?: boolean } = {}) {
     customerId: lowe.id, providerId: patel.id, categoryId: cat.plumbing!.id, serviceId: cert.id, type: "instant", title: "Landlord gas safety certificate",
     details: { issue: "Gas safety certificate", urgency: "This week" }, lineItems: [{ label: "Landlord gas safety certificate, Boiler + hob", amount: cert.options.tiers?.[1]?.price ?? 7500 }],
     address: "3 Cardigan Road, Headingley", postcode: lowe.postcode, area: lowe.area, city: lowe.city, lat: lowe.lat, lng: lowe.lng,
-    scheduledAt: at(NOW + 4 * H), amount: cert.options.tiers?.[1]?.price ?? 7500, serviceFee: SERVICE_FEE, commissionRate: COMMISSION.pro, payMode: "full", status: "paid",
+    scheduledAt: at(NOW < TODAY + 12 * H ? TODAY + 13.5 * H : TODAY + D + 13.5 * H), amount: cert.options.tiers?.[1]?.price ?? 7500, serviceFee: SERVICE_FEE, commissionRate: COMMISSION.pro, payMode: "full", status: "paid",
     createdAt: at(NOW - 3 * D), acceptedAt: at(NOW - 3 * D), paidAt: at(NOW - 3 * D + 60_000),
   });
   await pay(jobF, patel, "full", "held", jobF.paidAt!.getTime());
@@ -586,7 +590,7 @@ export async function seed(db: DB, opts: { log?: boolean } = {}) {
       const priced = tierFor(svc);
       const created = m.status === "requested" ? NOW - int(1, 20) * H : NOW - int(2, 12) * D;
       const sched =
-        m.status === "paid" ? NOW + int(1, 6) * D : m.status === "in_progress" ? NOW - int(1, 3) * H : created + int(1, 3) * D;
+        m.status === "paid" ? TODAY + int(1, 6) * D + int(8, 15) * H : m.status === "in_progress" ? TODAY - D + int(9, 14) * H : created + int(1, 3) * D;
       const hasPro = m.status !== "requested";
       const job = await insertJob({
         customerId: cust.id, providerId: hasPro ? pro.id : null, categoryId: cat[slug]!.id, serviceId: m.status === "requested" ? null : svc.id,
@@ -638,7 +642,7 @@ export async function seed(db: DB, opts: { log?: boolean } = {}) {
     N(sarah.id, "quote", "New quote from Chapel Allerton Decorators", "£420 for your hallway painting job", `/account/jobs/${jobB.id}/quotes`, bCreated + 35 * 60_000),
     N(sarah.id, "quote", "New quote from Oakwood Odd Jobs", "£340 for your hallway painting job", `/account/jobs/${jobB.id}/quotes`, bCreated + 95 * 60_000),
     N(sarah.id, "quote", "New quote from Horsforth Handyman", "£480 for your hallway painting job", `/account/jobs/${jobB.id}/quotes`, bCreated + 260 * 60_000, true),
-    N(sarah.id, "job", "Raj started your boiler repair", "You can chat with Raj from the job page.", `/account/jobs/${jobA.id}`, NOW - 85 * 60_000),
+    N(sarah.id, "job", "Is your boiler repair done?", "Raj marked it finished. Confirm to release payment, or open a dispute.", `/account/jobs/${jobA.id}`, aStart + 70 * 60_000),
     N(sarah.id, "review", "How did Brightside Cleaning Co. do?", "Leave a review for your end of tenancy clean.", `/account/jobs/${jobC.id}/review`, jobC.completedAt!.getTime() + H, true),
     N(sarah.id, "dispute", "We're reviewing your dispute", "Our team will reply within 3 working days. Your payment stays on hold.", `/account/jobs/${jobD.id}`, NOW - 3 * D + H, true),
     N(patel.id, "request", "New job near you: Leaking kitchen tap", "Bramley · budget £60–£100", "/pro/requests", NOW - 40 * 60_000),
