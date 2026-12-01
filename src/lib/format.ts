@@ -139,3 +139,7 @@ export function hoursSummary(rows: { weekday: number; startMin: number; endMin: 
   }
   return groups.map((g) => `${DAY_NAMES[g.from]}${g.from !== g.to ? `–${DAY_NAMES[g.to]}` : ""} ${g.span}`).join(" · ");
 }
+
+export function jobRef(n: number) {
+  return `HJ-${20000 + n}`;
+}
