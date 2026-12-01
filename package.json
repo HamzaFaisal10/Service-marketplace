@@ -10,7 +10,7 @@
     "db:push": "drizzle-kit push --force",
     "seed": "tsx --env-file=.env.local src/db/seed-run.ts",
     "db:reset": "pnpm db:push && pnpm seed",
-    "vercel-build": "drizzle-kit push --force && tsx src/db/ensure-seed.ts && next build"
+    "vercel-build": "node scripts/db-setup.mjs && next build"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
